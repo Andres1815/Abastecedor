@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Metadatos -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Abastecedor - Restaurante Gratitude</title>
+
+  <!-- Bootstrap 5 + Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Estilos Personalizados -->
+ <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- ==================== NAVBAR ==================== -->
+  <nav class="navbar navbar-expand-lg navbar-light">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">
+        <img src="img/logo.jpeg" alt="Restaurante Gratitude">
+        Restaurante Gratitude
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Volver al Sitio</a></li>
+        </ul>
+        <div class="d-flex ms-lg-3 mt-3 mt-lg-0">
+          <a href="#" class="btn btn-outline-success btn-custom" id="logoutBtn">
+            <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <section class="py-5">
+    <div class="container">
+      <!-- Título + Badge de rol -->
+      <div class="position-relative mb-4 text-center">
+        <h2 class="mb-0">Dashboard Abastecedor</h2>
+        <div class="position-absolute top-0 end-0 translate-middle-y">
+        </div>
+      </div>
+
+      <!-- Pestañas de navegación -->
+      <ul class="nav nav-tabs mb-4" id="dashboardTabs">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#inventory">Inventario</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#suppliers">Proveedores</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#reports">Reportes</a></li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- ==================== PESTAÑA: INVENTARIO ==================== -->
+        <div class="tab-pane fade show active" id="inventory">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h4 class="mb-0">Gestión de Inventario</h4>
+            <button class="btn btn-success btn-inventory" id="quickOrderBtn">
+              <i class="fas fa-shopping-cart"></i> Pedido Rápido
+            </button>
+          </div>
+
+          <!-- Estadísticas rápidas -->
+          <div class="dashboard-stats" id="inventoryStats"></div>
+
+          <!-- Alertas de stock bajo -->
+          <div id="lowStockAlerts" class="mb-5"></div>
+
+          <!-- Layout de Inventario -->
+          <div class="inventory-layout">
+            <!-- Formulario de Recepción -->
+            <div class="receipt-form-container">
+              <div class="form-container h-100 d-flex flex-column">
+                <h4 class="mb-3"><i class="fas fa-truck"></i> Registrar Recepción</h4>
+                <div class="flex-grow-1 overflow-auto pe-2" style="max-height: calc(100vh - 280px);">
+                  <div class="mb-3">
+                    <label for="supplierName" class="form-label">Proveedor</label>
+                    <select class="form-select" id="supplierName">
+                      <option value="">Seleccionar proveedor...</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="receiptProduct" class="form-label">Producto</label>
+                    <select class="form-select" id="receiptProduct">
+                      <option value="">Seleccionar producto...</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="receiptQuantity" class="form-label">Cantidad Recibida</label>
+                    <input type="number" class="form-control" id="receiptQuantity" min="1" placeholder="Ej: 50">
+                  </div>
+                  <div class="mb-3">
+                    <label for="receiptDate" class="form-label">Fecha de Recepción</label>
+                    <input type="date" class="form-control" id="receiptDate">
+                  </div>
+                </div>
+                <button class="btn btn-success w-100 mt-3" id="submitReceiptBtn">
+                  <i class="fas fa-check"></i> Registrar Recepción
+                </button>
+              </div>
+            </div>
+
+            <!-- Inventario Actual -->
+            <div class="inventory-content">
+              <h4 class="mb-3"><i class="fas fa-boxes-stacked"></i> Inventario Actual</h4>
+              <div class="input-group search-box mb-3">
+                <input type="text" class="form-control" placeholder="Buscar producto..." id="inventorySearch">
+                <button class="btn btn-outline-success" type="button"><i class="fas fa-search"></i></button>
+              </div>
+              <div class="inventory-grid-container">
+                <div class="row" id="inventoryGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historial de Recepciones -->
+          <div class="mt-5">
+            <h4 class="mb-3"><i class="fas fa-history"></i> Historial de Recepciones</h4>
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div class="input-group search-box">
+                <input type="text" class="form-control" placeholder="Buscar en historial..." id="receiptSearch">
+                <button class="btn btn-outline-success" type="button"><i class="fas fa-search"></i></button>
+              </div>
+              <button class="btn btn-outline-success" id="clearReceiptHistory">
+                <i class="fas fa-trash"></i> Limpiar Historial
+              </button>
+            </div>
+            <div id="receiptHistory" class="bg-white p-4 rounded shadow-sm"></div>
+          </div>
+        </div>
+
+        <!-- ==================== PESTAÑA: PROVEEDORES ==================== -->
+        <div class="tab-pane fade" id="suppliers">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h4 class="mb-0"><i class="fas fa-truck-loading"></i> Gestión de Proveedores</h4>
+            <button class="btn btn-success btn-inventory" id="newSupplierBtn" data-bs-toggle="modal" data-bs-target="#supplierModal">
+              <i class="fas fa-plus"></i> Nuevo Proveedor
+            </button>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="card stat-card stat-safe">
+                <i class="fas fa-truck text-success"></i>
+                <div class="stat-value" id="totalSuppliers">0</div>
+                <div>Proveedores Activos</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card stat-card stat-warning">
+                <i class="fas fa-exclamation-triangle text-warning"></i>
+                <div class="stat-value" id="pendingOrders">0</div>
+                <div>Pedidos Pendientes</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card stat-card stat-critical">
+                <i class="fas fa-clock text-danger"></i>
+                <div class="stat-value" id="delayedOrders">0</div>
+                <div>Pedidos Atrasados</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" id="suppliersGrid"></div>
+        </div>
+
+        <!-- ==================== PESTAÑA: REPORTES ==================== -->
+        <div class="tab-pane fade" id="reports">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0"><i class="fas fa-chart-line"></i> Reportes de Inventario</h4>
+            <small class="text-muted">Actualizado al: <span id="reportLastUpdate"></span></small>
+          </div>
+
+          <!-- ESTADÍSTICAS PRINCIPALES -->
+          <div class="row g-3 mb-5">
+            <div class="col-md-3 col-6">
+              <div class="report-stat-card stat-critical">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="stat-value text-danger" id="criticalItems">0</div>
+                    <div class="stat-label">Productos Críticos</div>
+                  </div>
+                  <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                  </div>
+                </div>
+                <div class="progress mt-2" style="height: 4px;">
+                  <div class="progress-bar bg-danger" role="progressbar" style="width: 0%" id="criticalProgress"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+              <div class="report-stat-card stat-warning">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="stat-value text-warning" id="lowStockItems">0</div>
+                    <div class="stat-label">Stock Bajo</div>
+                  </div>
+                  <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                  </div>
+                </div>
+                <div class="progress mt-2" style="height: 4px;">
+                  <div class="progress-bar bg-warning" role="progressbar" style="width: 0%" id="lowProgress"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+              <div class="report-stat-card stat-safe">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="stat-value text-success" id="monthlyOrders">0</div>
+                    <div class="stat-label">Pedidos del Mes</div>
+                  </div>
+                  <div class="stat-icon bg-success bg-opacity-10 text-success">
+                    <i class="fas fa-shopping-cart"></i>
+                  </div>
+                </div>
+                <div class="progress mt-2" style="height: 4px;">
+                  <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="ordersProgress"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+              <div class="report-stat-card stat-info">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="stat-value text-info" id="monthlySpending">$0</div>
+                    <div class="stat-label">Gasto Mensual</div>
+                  </div>
+                  <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="fas fa-dollar-sign"></i>
+                  </div>
+                </div>
+                <div class="progress mt-2" style="height: 4px;">
+                  <div class="progress-bar bg-info" role="progressbar" style="width: 0%" id="spendingProgress"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LISTAS DETALLADAS -->
+          <div class="row g-4">
+            <!-- Productos con Stock Bajo -->
+            <div class="col-lg-6">
+              <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                  <h5 class="mb-0 text-warning"><i class="fas fa-exclamation-triangle me-2"></i>Stock Bajo</h5>
+                  <span class="badge bg-warning text-dark" id="lowStockCount">0</span>
+                </div>
+                <div class="card-body p-0">
+                  <div class="list-container" id="lowStockList">
+                    <div class="p-4 text-center text-muted">
+                      <i class="fas fa-box-open fa-2x mb-3"></i>
+                      <p class="mb-0">No hay productos con stock bajo</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Próximos Pedidos -->
+            <div class="col-lg-6">
+              <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+                  <h5 class="mb-0 text-primary"><i class="fas fa-truck me-2"></i>Próximos Pedidos</h5>
+                  <span class="badge bg-primary" id="upcomingCount">0</span>
+                </div>
+                <div class="card-body p-0">
+                  <div class="list-container" id="upcomingOrders">
+                    <div class="p-4 text-center text-muted">
+                      <i class="fas fa-clock fa-2x mb-3"></i>
+                      <p class="mb-0">No hay pedidos pendientes</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACCIONES -->
+          <div class="d-flex gap-2 flex-wrap mt-4">
+            <button class="btn btn-success btn-lg" id="exportInventoryReportBtn">
+              <i class="fas fa-download"></i> Exportar CSV
+            </button>
+            <button class="btn btn-outline-success btn-lg" id="printInventoryReportBtn">
+              <i class="fas fa-print"></i> Imprimir
+            </button>
+            <button class="btn btn-outline-secondary btn-lg" id="refreshReportBtn">
+              <i class="fas fa-sync-alt"></i> Actualizar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: NUEVO PROVEEDOR ==================== -->
+  <div class="modal fade" id="supplierModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Nuevo Proveedor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="supplierNameInput" class="form-label">Nombre del Proveedor</label>
+            <input type="text" class="form-control" id="supplierNameInput" placeholder="Ingrese nombre del proveedor">
+          </div>
+          <div class="mb-3">
+            <label for="supplierContact" class="form-label">Contacto</label>
+            <input type="text" class="form-control" id="supplierContact" placeholder="Nombre del contacto">
+          </div>
+          <div class="mb-3">
+            <label for="supplierPhone" class="form-label">Teléfono</label>
+            <input type="text" class="form-control" id="supplierPhone" placeholder="Número de teléfono">
+          </div>
+          <div class="mb-3">
+            <label for="supplierEmail" class="form-label">Email</label>
+            <input type="email" class="form-control" id="supplierEmail" placeholder="correo@ejemplo.com">
+          </div>
+          <div class="mb-3">
+            <label for="supplierProducts" class="form-label">Productos que Suministra</label>
+            <select class="form-select" id="supplierProducts" multiple>
+              <!-- Los productos se cargarán dinámicamente -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-success" id="saveSupplierBtn">Guardar Proveedor</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PEDIDO RÁPIDO ==================== -->
+  <div class="modal fade" id="quickOrderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Pedido Rápido</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="orderSupplier" class="form-label">Proveedor</label>
+            <select class="form-select" id="orderSupplier">
+              <option value="">Seleccionar proveedor...</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="orderProduct" class="form-label">Producto</label>
+            <select class="form-select" id="orderProduct">
+              <option value="">Seleccionar producto...</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="orderQuantity" class="form-label">Cantidad</label>
+            <input type="number" class="form-control" id="orderQuantity" min="1" placeholder="Cantidad a pedir">
+          </div>
+          <div class="mb-3">
+            <label for="orderUrgency" class="form-label">Urgencia</label>
+            <select class="form-select" id="orderUrgency">
+              <option value="normal">Normal</option>
+              <option value="urgent">Urgente</option>
+              <option value="critical">Crítico</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-success" id="submitQuickOrderBtn">Realizar Pedido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOASTS ==================== -->
+  <div class="toast-container position-fixed top-0 end-0 p-3">
+    <!-- Los toasts se insertan dinámicamente -->
+  </div>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
